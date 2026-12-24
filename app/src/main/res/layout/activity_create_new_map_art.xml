@@ -4,13 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
+    android:background="@color/light_cream"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:orientation="vertical"
-        android:background="@color/light_cream"
         android:layout_height="match_parent">
 
         <RelativeLayout
@@ -19,12 +20,13 @@
 
             <TextView
                 android:id="@+id/titleTV"
+                android:visibility="gone"
                 tools:visibility="visible"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
                 style="@style/Text.ScreenTitle"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:text="@string/create_new_art" />
 
@@ -34,7 +36,8 @@
             android:background="@color/dark_d5"
             android:layout_width="match_parent"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_gravity="center_horizontal"
             android:visibility="invisible"
             tools:visibility="visible"
             android:layout_height="200dp" >
@@ -52,6 +55,7 @@
 
         <ImageView
             android:id="@+id/errorImageIV"
+            android:visibility="gone"
             android:layout_width="150dp"
             android:layout_height="150dp"
             android:layout_marginTop="56dp"
@@ -61,6 +65,7 @@
 
         <TextView
             android:id="@+id/errorTextTV"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -74,6 +79,7 @@
 
         <TextView
             android:id="@+id/cityCountryTV"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Text.Title"
@@ -88,6 +94,7 @@
 
         <TextView
             android:id="@+id/latTV"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Text.GraySubTitle"
@@ -97,6 +104,7 @@
 
         <TextView
             android:id="@+id/longTV"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Text.GraySubTitle"
@@ -116,6 +124,7 @@
 
         <TextView
             android:id="@+id/mapLayersTitleTV"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Text.Title"
@@ -139,6 +148,7 @@
 
         <LinearLayout
             android:id="@+id/mapColorsHoldersLL"
+            tools:viewBindingType="android.view.ViewGroup"
             android:layout_marginTop="4dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -176,6 +186,8 @@
 
         <LinearLayout
             android:id="@+id/usernameInfoContainerLL"
+            android:visibility="gone"
+            tools:visibility="visible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
@@ -231,6 +243,8 @@
 
         <manoellribeiro.dev.martp.core.components.MartpButton
             android:id="@+id/actionMB"
+            android:visibility="gone"
+            tools:visibility="visible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:title="@string/save_art"

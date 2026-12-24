@@ -6,7 +6,17 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <style name="Theme.GenerateMapArts" parent="Base.Theme.GenerateMapArts" />
+    <style name="Theme.GenerateMapArts" parent="Base.Theme.GenerateMapArts">
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Martp.BottomSheetDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Martp.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Martp.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Martp.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/light_cream</item>
+    </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen.IconBackground">
         <!-- Set the splash screen background to black -->

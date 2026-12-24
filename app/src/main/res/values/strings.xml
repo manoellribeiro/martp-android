@@ -51,6 +51,7 @@
     <string name="email_not_mandatory_hint">Not mandatory! The only downside is that I won\'t be able to contact you if I really like your art :)</string>
     <string name="save_my_info">Save my info</string>
     <string name="username" translatable="false">Username</string>
+    <string name="email_placeholder" translatable="false">name@example.com</string>
     <string name="email_optional_hint">Email (optional)</string>
     <string name="name_or_nickname_hint">Your name or nickname</string>
     <string name="name_suggestion_hint">Give yourself an artistic name or even use your social media username</string>
@@ -95,6 +96,7 @@
     <string name="downloading_map_image">Downloading the map image…</string>
     <string name="error_downloading_location_image">An error occurred while downloading the image of your location, please try again.</string>
     <string name="tap_map_to_shuffle_colors">You can tap on the map to shuffle the colors until you find the best match.</string>
+    <string name="tap_map_to_shuffle_colors_short">Tap the map to shuffle the colors.</string>
     <string name="tap_map_to_invert_colors">You can tap on the map to invert the black and white colors.</string>
     <string name="unknown_location">Unknown Location</string>
     <string name="martp_api_failure_message">An error occurred while fetching data from the Martp internal services, please try again.</string>

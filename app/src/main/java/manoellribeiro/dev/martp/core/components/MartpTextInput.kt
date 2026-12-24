@@ -3,12 +3,15 @@ package manoellribeiro.dev.martp.core.components
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
+import android.os.Bundle
+import android.os.Parcelable
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.text.method.PasswordTransformationMethod
 import android.text.method.TransformationMethod
 import android.util.AttributeSet
+import android.util.SparseArray
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -19,6 +22,8 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
+import androidx.core.os.bundleOf
 import androidx.core.widget.addTextChangedListener
 import manoellribeiro.dev.martp.R
 import manoellribeiro.dev.martp.databinding.MartpTextInputBinding
@@ -47,6 +52,11 @@ class MartpTextInput(
     context,
     attrs
 ) {
+
+    private companion object {
+        const val superStateKey = "superState"
+        const val textKey = "text"
+    }
 
     private var placeholder: String?
     var hint: String?
@@ -265,6 +275,27 @@ class MartpTextInput(
         setObfuscateMode(obfuscated)
 
         this.addView(inputBinding.root)
+    }
+
+    override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) {
+        dispatchFreezeSelfOnly(container)
+    }
+
+    override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) {
+        dispatchThawSelfOnly(container)
+    }
+
+    override fun onSaveInstanceState(): Parcelable = bundleOf(
+        superStateKey to super.onSaveInstanceState(),
+        textKey to currentText
+    )
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        val bundle = state as? Bundle ?: return super.onRestoreInstanceState(state)
+        super.onRestoreInstanceState(
+            BundleCompat.getParcelable(bundle, superStateKey, Parcelable::class.java)
+        )
+        currentText = bundle.getString(textKey).orEmpty()
     }
 
     fun setLabel(label: String?) {
