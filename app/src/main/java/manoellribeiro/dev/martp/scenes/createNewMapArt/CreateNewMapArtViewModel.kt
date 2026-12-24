@@ -39,7 +39,6 @@ import java.io.File
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.math.min
 
 @HiltViewModel
 class CreateNewMapArtViewModel @Inject constructor(
@@ -51,6 +50,10 @@ class CreateNewMapArtViewModel @Inject constructor(
     private val errorLogger: ErrorLogger,
     private val printerService: MapArtPrinterService
 ): ViewModel() {
+
+    private companion object {
+        const val maxMapImageSize = 1280
+    }
 
     private val _state: MutableStateFlow<CreateNewMapArtUiState> = MutableStateFlow(CreateNewMapArtUiState.Idle)
     val state: StateFlow<CreateNewMapArtUiState> = _state.asStateFlow()
@@ -84,8 +87,8 @@ class CreateNewMapArtViewModel @Inject constructor(
                     Triple(sketchArtType.await(), location.await(), user.await())
                 }
                 currentArtLocation = location
-                val canvasWidth = canvasWidthFor(sketchArtType, canvasToDrawArtWidth)
-                val canvasHeight = canvasHeightFor(sketchArtType, canvasToDrawArtHeight)
+                val canvasWidth = canvasSizeFor(sketchArtType, canvasToDrawArtWidth)
+                val canvasHeight = canvasSizeFor(sketchArtType, canvasToDrawArtHeight)
                 val frameSize = frameSizeFor(sketchArtType)
                 val horizontalTilesCount = 4
                 val verticalTilesCount = 4
@@ -108,7 +111,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                             longitude = location.longitude,
                             latitude = location.latitude,
                             mapWidth = canvasWidth - frameSize,
-                            mapHeight = min(canvasHeight - frameSize, 1280),
+                            mapHeight = canvasHeight - frameSize,
                             //mapWidth = canvasToDrawArtWidth - (horizontalPaddingsNumber * padding) - (2 * MartpSketch.frameThickness).toInt() - (2 * MartpSketch.framePadding).toInt(), this is the right one to use when creating arts with tiles
                             //mapHeight = canvasToDrawArtHeight - (verticalPaddingsNumber * padding) - (2 * MartpSketch.frameThickness).toInt() - (2 * MartpSketch.framePadding).toInt(), this is the right one to use when creating arts with tiles
                             dir = directory
@@ -141,12 +144,12 @@ class CreateNewMapArtViewModel @Inject constructor(
         return sketchArtType == SketchArtType.PRINTABLE_MAP && printerService.isAvailable
     }
 
-    private fun canvasWidthFor(sketchArtType: SketchArtType, canvasToDrawArtWidth: Int): Int {
-        return if (isPrintableMap(sketchArtType)) printerService.printableWidthPixels else canvasToDrawArtWidth
-    }
-
-    private fun canvasHeightFor(sketchArtType: SketchArtType, canvasToDrawArtHeight: Int): Int {
-        return if (isPrintableMap(sketchArtType)) printerService.printableWidthPixels else canvasToDrawArtHeight
+    private fun canvasSizeFor(sketchArtType: SketchArtType, availableSize: Int): Int {
+        return if (isPrintableMap(sketchArtType)) {
+            printerService.printableWidthPixels
+        } else {
+            availableSize.coerceAtMost(maxMapImageSize + frameSizeFor(sketchArtType))
+        }
     }
 
     private fun frameSizeFor(sketchArtType: SketchArtType): Int {
