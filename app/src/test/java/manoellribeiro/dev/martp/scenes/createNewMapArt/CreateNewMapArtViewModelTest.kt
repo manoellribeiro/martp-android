@@ -14,6 +14,7 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -1101,6 +1102,696 @@ class CreateNewMapArtViewModelTest {
             states[3]
         )
         assertEquals(fakeLastStaticImagePath, imageDownloadedState.staticMapImagePath)
+    }
+
+    @Test
+    fun `if the canvas width minus the frame is above 1280 should cap only the map width at 1280 and the canvas width at 1400`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Wide Street",
+            locality = "Fake Wide City",
+            countryName = "Fake Wide Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-wide-directory/image.png"
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-wide-directory"),
+            canvasToDrawArtWidth = 2400,
+            canvasToDrawArtHeight = 1000
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1280, mapHeight = 1000 - fakeFrameSize, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1400, imageDownloadedState.canvasWidth)
+        assertEquals(1000, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if the canvas height minus the frame is above 1280 should cap only the canvas height at 1400`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Tall Canvas Street",
+            locality = "Fake Tall Canvas City",
+            countryName = "Fake Tall Canvas Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-tall-canvas-directory/image.png"
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-tall-canvas-directory"),
+            canvasToDrawArtWidth = 1000,
+            canvasToDrawArtHeight = 2400
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1000 - fakeFrameSize, mapHeight = 1280, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1000, imageDownloadedState.canvasWidth)
+        assertEquals(1400, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if both canvas sides minus the frame are above 1280 should cap both map sides at 1280 and both canvas sides at 1400`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Large Street",
+            locality = "Fake Large City",
+            countryName = "Fake Large Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-large-directory/image.png"
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-large-directory"),
+            canvasToDrawArtWidth = 2560,
+            canvasToDrawArtHeight = 1600
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1280, mapHeight = 1280, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1400, imageDownloadedState.canvasWidth)
+        assertEquals(1400, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if both canvas sides minus the frame are exactly 1280 should keep both canvas sides at 1400`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Exact Limit Street",
+            locality = "Fake Exact Limit City",
+            countryName = "Fake Exact Limit Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-exact-limit-directory/image.png"
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-exact-limit-directory"),
+            canvasToDrawArtWidth = 1400,
+            canvasToDrawArtHeight = 1400
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1280, mapHeight = 1280, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1400, imageDownloadedState.canvasWidth)
+        assertEquals(1400, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if the canvas width is one pixel above the limit and the height one pixel below should cap only the width`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Limit Edge Street",
+            locality = "Fake Limit Edge City",
+            countryName = "Fake Limit Edge Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-limit-edge-directory/image.png"
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-limit-edge-directory"),
+            canvasToDrawArtWidth = 1401,
+            canvasToDrawArtHeight = 1399
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1280, mapHeight = 1279, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1400, imageDownloadedState.canvasWidth)
+        assertEquals(1399, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if the art style is PRINTABLE_MAP and the printer is not available should cap the canvas sides at 1400`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.PRINTABLE_MAP
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Large Unavailable Street",
+            locality = "Fake Large Unavailable City",
+            countryName = "Fake Large Unavailable Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-large-unavailable-printer-directory/image.png"
+        every { printerService.isAvailable } returns false
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-large-unavailable-printer-directory"),
+            canvasToDrawArtWidth = 2400,
+            canvasToDrawArtHeight = 1600
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 1280, mapHeight = 1280, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(1400, imageDownloadedState.canvasWidth)
+        assertEquals(1400, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if the art style is PRINTABLE_MAP and the printer is available should use the printer width even with a canvas above the limit`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.PRINTABLE_MAP
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Large Printable Street",
+            locality = "Fake Large Printable City",
+            countryName = "Fake Large Printable Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-large-printable-directory/image.png"
+        every { printerService.isAvailable } returns true
+        every { printerService.printableWidthPixels } returns 576
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-large-printable-directory"),
+            canvasToDrawArtWidth = 2400,
+            canvasToDrawArtHeight = 1600
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(any(), any(), any(), mapWidth = 576, mapHeight = 576, dir = any())
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(576, imageDownloadedState.canvasWidth)
+        assertEquals(576, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again with another canvas size should reuse the location and fetch the map with the new size`() = runTest {
+        // Given
+        val fakeLatitude = 11.5
+        val fakeLongitude = 12.5
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returnsMany listOf(
+            createFakeLocation(latitude = fakeLatitude, longitude = fakeLongitude),
+            createFakeLocation(latitude = 60.5, longitude = 70.5)
+        )
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Rotated Street",
+            locality = "Fake Rotated City",
+            countryName = "Fake Rotated Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returnsMany listOf("fake-portrait-image.png", "fake-landscape-image.png")
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-rotated-directory"),
+            canvasToDrawArtWidth = 600,
+            canvasToDrawArtHeight = 900
+        )
+        advanceUntilIdle()
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-rotated-directory"),
+            canvasToDrawArtWidth = 900,
+            canvasToDrawArtHeight = 600
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) { locationService.getCurrentLocation() }
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(
+                sketchArtType = any(),
+                latitude = fakeLatitude,
+                longitude = fakeLongitude,
+                mapWidth = 600 - fakeFrameSize,
+                mapHeight = 900 - fakeFrameSize,
+                dir = any()
+            )
+        }
+        coVerify(exactly = 1) {
+            repository.fetchStaticMapImage(
+                sketchArtType = any(),
+                latitude = fakeLatitude,
+                longitude = fakeLongitude,
+                mapWidth = 900 - fakeFrameSize,
+                mapHeight = 600 - fakeFrameSize,
+                dir = any()
+            )
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(fakeLatitude, imageDownloadedState.latitude)
+        assertEquals(fakeLongitude, imageDownloadedState.longitude)
+        assertEquals("fake-landscape-image.png", imageDownloadedState.staticMapImagePath)
+        assertEquals(900, imageDownloadedState.canvasWidth)
+        assertEquals(600, imageDownloadedState.canvasHeight)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again after the image download failed should reuse the location`() = runTest {
+        // Given
+        val fakeLatitude = 13.5
+        val fakeLongitude = 14.5
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returnsMany listOf(
+            createFakeLocation(latitude = fakeLatitude, longitude = fakeLongitude),
+            createFakeLocation(latitude = 60.5, longitude = 70.5)
+        )
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Failed Download Street",
+            locality = "Fake Failed Download City",
+            countryName = "Fake Failed Download Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } throws MapboxApiErrorFailure("fake download error") andThen "fake-second-download-image.png"
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-failed-download-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+        assertInstanceOf(CreateNewMapArtUiState.Error::class.java, viewModel.state.value)
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-failed-download-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) { locationService.getCurrentLocation() }
+        coVerify(exactly = 2) {
+            repository.fetchStaticMapImage(
+                sketchArtType = any(),
+                latitude = fakeLatitude,
+                longitude = fakeLongitude,
+                mapWidth = any(),
+                mapHeight = any(),
+                dir = any()
+            )
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(fakeLatitude, imageDownloadedState.latitude)
+        assertEquals(fakeLongitude, imageDownloadedState.longitude)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again while the image is downloading should reuse the location`() = runTest {
+        // Given
+        val fakeLatitude = 15.5
+        val fakeLongitude = 16.5
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returnsMany listOf(
+            createFakeLocation(latitude = fakeLatitude, longitude = fakeLongitude),
+            createFakeLocation(latitude = 60.5, longitude = 70.5)
+        )
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Running Download Street",
+            locality = "Fake Running Download City",
+            countryName = "Fake Running Download Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } coAnswers {
+            delay(1_000)
+            "fake-running-download-image.png"
+        }
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-running-download-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceTimeBy(500)
+        assertEquals(fakeDownloadingImageLoading, viewModel.state.value)
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-running-download-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) { locationService.getCurrentLocation() }
+        coVerify(exactly = 2) {
+            repository.fetchStaticMapImage(
+                sketchArtType = any(),
+                latitude = fakeLatitude,
+                longitude = fakeLongitude,
+                mapWidth = any(),
+                mapHeight = any(),
+                dir = any()
+            )
+        }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals(fakeLatitude, imageDownloadedState.latitude)
+        assertEquals(fakeLongitude, imageDownloadedState.longitude)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again after a title was found should reuse the title and not request the address again`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returnsMany listOf(
+            createFakeAddress("Fake First Street", "Fake First City", "Fake First Country"),
+            createFakeAddress("Fake Second Street", "Fake Second City", "Fake Second Country")
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-reused-title-directory/image.png"
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-reused-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-reused-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) { getAddressService.getAddress(any(), any()) }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals("Fake First Street, Fake First City, Fake First Country", imageDownloadedState.title)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again after the martp api returned the title should not request the address again`() = runTest {
+        // Given
+        val fakeApiAddress = mockk<RemoteReversedAddress>()
+        every { fakeApiAddress.street } returns "Fake Api Street"
+        every { fakeApiAddress.city } returns "Fake Api City"
+        every { fakeApiAddress.country } returns "Fake Api Country"
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns null
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-reused-api-title-directory/image.png"
+        coEvery { repository.getReversedAddressFromApi(any(), any()) } returns fakeApiAddress
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-reused-api-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-reused-api-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) { getAddressService.getAddress(any(), any()) }
+        coVerify(exactly = 1) { repository.getReversedAddressFromApi(any(), any()) }
+        val imageDownloadedState = assertInstanceOf(
+            CreateNewMapArtUiState.ImageDownloaded::class.java,
+            viewModel.state.value
+        )
+        assertEquals("Fake Api Street, Fake Api City, Fake Api Country", imageDownloadedState.title)
+    }
+
+    @Test
+    fun `if startToGenerateMapArt is called again after an empty title should request the address again`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returnsMany listOf(
+            createFakeAddress(thoroughfare = null, locality = null, countryName = null),
+            createFakeAddress("Fake Found Street", "Fake Found City", "Fake Found Country")
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-empty-title-directory/image.png"
+        val states = collectStates()
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-empty-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // When
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-empty-title-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 2) { getAddressService.getAddress(any(), any()) }
+        val titles = states.filterIsInstance<CreateNewMapArtUiState.ImageDownloaded>().map { it.title }
+        assertEquals(listOf("", "Fake Found Street, Fake Found City, Fake Found Country"), titles)
+    }
+
+    // endregion
+
+    // region discardCurrentArt
+
+    @Test
+    fun `if the art was downloaded and discardCurrentArt is called should emit the downloading Loading ui state`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Discarded Street",
+            locality = "Fake Discarded City",
+            countryName = "Fake Discarded Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } returns "fake-discarded-directory/image.png"
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-discarded-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+        assertInstanceOf(CreateNewMapArtUiState.ImageDownloaded::class.java, viewModel.state.value)
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(fakeDownloadingImageLoading, viewModel.state.value)
+    }
+
+    @Test
+    fun `if no art was generated and discardCurrentArt is called should keep the Idle ui state`() = runTest {
+        // Given
+        val states = collectStates()
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(CreateNewMapArtUiState.Idle), states)
+    }
+
+    @Test
+    fun `if the location is loading and discardCurrentArt is called should keep the accessing location Loading ui state`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { locationService.getCurrentLocation() } coAnswers { awaitCancellation() }
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-discarded-loading-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(fakeAccessingLocationLoading, viewModel.state.value)
+    }
+
+    @Test
+    fun `if generating the art failed and discardCurrentArt is called should keep the Error ui state`() = runTest {
+        // Given
+        coEvery { repository.getArtStylePreference() } returns SketchArtType.DEFAULT
+        coEvery { locationService.getCurrentLocation() } returns createFakeLocation(latitude = 1.5, longitude = 2.5)
+        coEvery { repository.fetchCurrentUserInfo() } returns createFakeUserInfo()
+        coEvery { getAddressService.getAddress(any(), any()) } returns createFakeAddress(
+            thoroughfare = "Fake Discarded Error Street",
+            locality = "Fake Discarded Error City",
+            countryName = "Fake Discarded Error Country"
+        )
+        coEvery {
+            repository.fetchStaticMapImage(any(), any(), any(), any(), any(), any())
+        } throws MapboxApiErrorFailure("fake discarded download error")
+        viewModel.startToGenerateMapArt(
+            directory = File("fake-discarded-error-directory"),
+            canvasToDrawArtWidth = 500,
+            canvasToDrawArtHeight = 500
+        )
+        advanceUntilIdle()
+        assertInstanceOf(CreateNewMapArtUiState.Error::class.java, viewModel.state.value)
+        val fakeStateBeforeDiscarding = viewModel.state.value
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertSame(fakeStateBeforeDiscarding, viewModel.state.value)
+    }
+
+    @Test
+    fun `if the art is printing and discardCurrentArt is called should keep the ActionButtonLoading ui state`() = runTest {
+        // Given
+        val fakeBitmap = mockk<Bitmap>()
+        coEvery { printerService.connect() } coAnswers { awaitCancellation() }
+        viewModel.printArt(fakeBitmap)
+        advanceUntilIdle()
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertSame(CreateNewMapArtUiState.ActionButtonLoading, viewModel.state.value)
+    }
+
+    @Test
+    fun `if the art was printed and discardCurrentArt is called should keep the PrintFinished ui state`() = runTest {
+        // Given
+        val fakeBitmap = mockk<Bitmap>()
+        coEvery { printerService.connect() } returns true
+        coEvery { printerService.printBitmap(any()) } just runs
+        viewModel.printArt(fakeBitmap)
+        advanceUntilIdle()
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertSame(CreateNewMapArtUiState.PrintFinished, viewModel.state.value)
+    }
+
+    @Test
+    fun `if printing failed and discardCurrentArt is called should keep the PrintError ui state`() = runTest {
+        // Given
+        val fakeBitmap = mockk<Bitmap>()
+        coEvery { printerService.connect() } throws UnknownErrorFailure("fake discarded print error")
+        viewModel.printArt(fakeBitmap)
+        advanceUntilIdle()
+        assertInstanceOf(CreateNewMapArtUiState.PrintError::class.java, viewModel.state.value)
+        val fakeStateBeforeDiscarding = viewModel.state.value
+
+        // When
+        viewModel.discardCurrentArt()
+        advanceUntilIdle()
+
+        // Then
+        assertSame(fakeStateBeforeDiscarding, viewModel.state.value)
     }
 
     // endregion
