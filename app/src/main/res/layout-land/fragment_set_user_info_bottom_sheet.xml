@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp">
+
+        <View
+            android:id="@+id/scrollIndicatorV"
+            android:layout_width="30dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/background_rounded_scroll_indicator" />
+
+        <TextView
+            android:id="@+id/digitalExhibitionTV"
+            style="@style/Text.ScreenTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/want_your_name_on_it"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/digitalExhibitionDescriptionTV"
+            style="@style/Text.GraySubTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingMultiplier="0.8"
+            android:text="@string/digital_exhibition_description"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <manoellribeiro.dev.martp.core.components.MartpTextInput
+                    android:id="@+id/usernameMTI"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    app:cornerRadius="10dp"
+                    app:label="@string/username"
+                    app:placeholder="@string/name_or_nickname_hint" />
+
+                <TextView
+                    android:id="@+id/usernameDescriptionTV"
+                    style="@style/Text.GraySubTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingMultiplier="0.9"
+                    android:text="@string/name_suggestion_hint"
+                    android:textSize="12sp"
+                    android:textStyle="italic" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <manoellribeiro.dev.martp.core.components.MartpTextInput
+                    android:id="@+id/emailMTI"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    app:cornerRadius="10dp"
+                    app:label="@string/email_optional_hint"
+                    app:placeholder="@string/email_placeholder" />
+
+                <TextView
+                    android:id="@+id/emailDescriptionTV"
+                    style="@style/Text.GraySubTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingMultiplier="0.9"
+                    android:text="@string/email_not_mandatory_hint"
+                    android:textSize="12sp"
+                    android:textStyle="italic" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <manoellribeiro.dev.martp.core.components.MartpButton
+                android:id="@+id/saveAnonymouslyMB"
+                style="@style/MartpButton.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
+                android:visibility="gone"
+                app:title="@string/save_anonymously" />
+
+            <manoellribeiro.dev.martp.core.components.MartpButton
+                android:id="@+id/saveWithNameMB"
+                style="@style/MartpButton.Primary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                app:title="@string/save_art" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

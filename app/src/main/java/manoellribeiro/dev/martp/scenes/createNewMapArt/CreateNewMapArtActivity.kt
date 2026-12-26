@@ -4,10 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -20,6 +18,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,11 +32,11 @@ import manoellribeiro.dev.martp.R
 import manoellribeiro.dev.martp.core.data.local.entities.ColorPaletteEntity
 import manoellribeiro.dev.martp.core.data.local.entities.UserInfoEntity
 import manoellribeiro.dev.martp.core.data.repositories.MartpRepository
-import manoellribeiro.dev.martp.core.extensions.dp
 import manoellribeiro.dev.martp.core.extensions.executeIfNotNull
 import manoellribeiro.dev.martp.core.extensions.formatDateHour
 import manoellribeiro.dev.martp.core.extensions.gone
 import manoellribeiro.dev.martp.core.extensions.hexToColorInt
+import manoellribeiro.dev.martp.core.extensions.invisible
 import manoellribeiro.dev.martp.core.extensions.toBitmap
 import manoellribeiro.dev.martp.core.extensions.visible
 import manoellribeiro.dev.martp.core.models.MapLayersColors
@@ -76,36 +76,46 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         setContentView(binding.root)
         setupObservables()
         setupViews()
-        binding.mapArtsContainer.doOnLayout {
-            viewModel.startToGenerateMapArt(
-                directory = this@CreateNewMapArtActivity.filesDir,
-                canvasToDrawArtWidth = binding.mapArtsContainer.width,
-                canvasToDrawArtHeight = binding.mapArtsContainer.height
-            )
+        setupUserInfoResultListener()
+        binding.mapArtsContainer.doOnLayout { container ->
+            container.post {
+                viewModel.startToGenerateMapArt(
+                    directory = this@CreateNewMapArtActivity.filesDir,
+                    canvasToDrawArtWidth = container.width,
+                    canvasToDrawArtHeight = container.height
+                )
+            }
         }
     }
 
-    private fun setupViews() = with(binding) {
-        ViewCompat.setOnApplyWindowInsetsListener(titleTV) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = insets.top + 8.dp(resources)
-            }
+    override fun onDestroy() {
+        viewModel.discardCurrentArt()
+        super.onDestroy()
+    }
+
+    private fun setupViews() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(
+                left = insets.left,
+                top = insets.top,
+                right = insets.right,
+                bottom = insets.bottom
+            )
             windowInsets
         }
-        ViewCompat.setOnApplyWindowInsetsListener(mapArtsContainer) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = insets.top + 8.dp(resources)
-            }
-            windowInsets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(actionMB) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = insets.bottom + 8.dp(resources)
-            }
-            windowInsets
+    }
+
+    private fun setupUserInfoResultListener() {
+        supportFragmentManager.setFragmentResultListener(
+            SetUserInfoBottomSheetFragment.requestKey,
+            this
+        ) { _, result ->
+            val state = viewModel.state.value as? CreateNewMapArtUiState.ImageDownloaded
+                ?: return@setFragmentResultListener
+            saveArt(SetUserInfoBottomSheetFragment.userInfoFrom(result), state.title)
         }
     }
 
@@ -154,7 +164,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         errorImageIV.visible()
         errorTextTV.visible()
         errorTextTV.text = getString(failure.messageToBeDisplayedToUserId)
-        mapArtsContainer.gone()
+        mapArtsContainer.invisible()
         titleTV.gone()
         loadingIndicatorLAV.gone()
         actionMB.visible()
@@ -173,7 +183,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         latTV.gone()
         longTV.gone()
         mapColorsHoldersLL.gone()
-        mapLayersTitleTV.gone()
+        mapLayersTitleTV?.gone()
         mapLayersSubTitleTV.gone()
         loadingMessageTV.gone()
         usernameInfoContainerLL.gone()
@@ -196,7 +206,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         errorTextTV.gone()
         actionMB.gone()
         mapLayersSubTitleTV.gone()
-        mapArtsContainer.gone()
+        mapArtsContainer.invisible()
         loadingIndicatorLAV.visible()
         loadingMessageTV.visible()
         loadingMessageTV.text = getString(loadingMessageId)
@@ -204,12 +214,14 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         cityCountryTV.gone()
         latTV.gone()
         longTV.gone()
+        colorPaletteTV.gone()
         mapColorsHoldersLL.gone()
-        mapLayersTitleTV.gone()
+        mapLayersTitleTV?.gone()
         usernameInfoContainerLL.gone()
     }
 
     private fun addDefaultAndPointillismMapLayers() {
+        binding.mapColorsHoldersLL.removeAllViews()
         LayoutMapLayerLineBinding.inflate(layoutInflater, binding.mapColorsHoldersLL, true).run {
             layerNameTV.text = getString(R.string.layer_roads_bridges_footpaths)
             colorHolderV.background.setTint(getColor(R.color.blue))
@@ -258,7 +270,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         loadingIndicatorLAV.gone()
         loadingMessageTV.gone()
         titleTV.gone()
-        mapLayersTitleTV.visible()
+        mapLayersTitleTV?.visible()
         mapColorsHoldersLL.visible()
         if(state.sketchArtType == SketchArtType.PRINTABLE_MAP) usernameInfoContainerLL.gone() else usernameInfoContainerLL.visible()
         if(!state.user.username.isNullOrEmpty()) {
@@ -269,17 +281,8 @@ class CreateNewMapArtActivity: AppCompatActivity() {
             usernameTV.text = getString(R.string.anonymous)
         }
         addUsernameMB.setOnClickListener {
-           SetUserInfoBottomSheetFragment(
-                userInfo = state.user,
-                onSaveAnonymously = {
-                    saveArt(state.user, state.title)
-                },
-                onSaveWithMyName = { updatedUser ->
-                    saveArt(updatedUser, state.title)
-                }
-            ).apply {
-                show(supportFragmentManager, "SetUserInfoBottomSheetFragment")
-            }
+            SetUserInfoBottomSheetFragment.newInstance(state.user)
+                .show(supportFragmentManager, "SetUserInfoBottomSheetFragment")
         }
 
         sketch = when(state.sketchArtType) {
@@ -335,10 +338,9 @@ class CreateNewMapArtActivity: AppCompatActivity() {
                 }
             }
             SketchArtType.PRINTABLE_MAP -> {
-                mapArtsContainer.updateLayoutParams<LinearLayout.LayoutParams> {
+                mapArtsContainer.updateLayoutParams<ViewGroup.LayoutParams> {
                     width = state.canvasWidth
                     height = state.canvasHeight
-                    gravity = Gravity.CENTER_HORIZONTAL
                 }
                 colorPaletteTV.gone()
                 mapLayersSubTitleTV.visible()
@@ -355,8 +357,9 @@ class CreateNewMapArtActivity: AppCompatActivity() {
                 }
             }
         }
-        val processingFragment = PFragment(sketch)
-        processingFragment.setView(mapArtsContainer, this@CreateNewMapArtActivity)
+        supportFragmentManager.commit {
+            replace(mapArtsContainer.id, PFragment(sketch))
+        }
         latTV.visible()
         longTV.visible()
         latTV.text = getString(R.string.latitude_value, state.latitude.toString())

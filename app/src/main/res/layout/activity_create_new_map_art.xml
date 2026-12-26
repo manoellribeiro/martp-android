@@ -4,233 +4,274 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
+    android:background="@color/light_cream"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:orientation="vertical"
-        android:background="@color/light_cream"
         android:layout_height="match_parent">
 
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/titleTV"
-                tools:visibility="visible"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerHorizontal="true"
-                style="@style/Text.ScreenTitle"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:text="@string/create_new_art" />
-
-        </RelativeLayout>
-
-        <FrameLayout android:id="@+id/mapArtsContainer"
-            android:background="@color/dark_d5"
-            android:layout_width="match_parent"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="16dp"
-            android:visibility="invisible"
-            tools:visibility="visible"
-            android:layout_height="200dp" >
-
-        </FrameLayout>
-
-        <Space
-            android:id="@+id/stateErrorS"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.5"
-            android:visibility="gone"
-            tools:visibility="gone"
-            />
-
-        <ImageView
-            android:id="@+id/errorImageIV"
-            android:layout_width="150dp"
-            android:layout_height="150dp"
-            android:layout_marginTop="56dp"
-            android:layout_gravity="center"
-            tools:visibility="gone"
-            android:src="@drawable/ic_error_general"/>
-
-        <TextView
-            android:id="@+id/errorTextTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textAlignment="center"
-            android:layout_marginTop="16dp"
-            android:layout_marginHorizontal="16dp"
-            tools:visibility="gone"
-            style="@style/Text.MiddleScreenInfoText"
-            android:textSize="12sp"
-            tools:text="It seems like something wrong happened. Please try again" />
-
-        <TextView
-            android:id="@+id/cityCountryTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.Title"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            tools:visibility="visible"
-            app:layout_constraintTop_toBottomOf="@id/mapArtsContainer"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:text="Salvador - Casa" />
-
-        <TextView
-            android:id="@+id/latTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.GraySubTitle"
-            tools:visibility="visible"
-            android:layout_marginHorizontal="16dp"
-            tools:text="Latitude: 45.131231231" />
-
-        <TextView
-            android:id="@+id/longTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.GraySubTitle"
-            tools:visibility="visible"
-            android:layout_marginHorizontal="16dp"
-            tools:text="Longitude: 45.131231231" />
-
-        <TextView
-            android:id="@+id/colorPaletteTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.GraySubTitle"
-            tools:visibility="visible"
-            android:visibility="gone"
-            android:layout_marginHorizontal="16dp"
-            tools:text="Paleta de Cores: Java" />
-
-        <TextView
-            android:id="@+id/mapLayersTitleTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.Title"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            tools:visibility="visible"
-            android:text="@string/color_legend"
-            tools:text="Legenda de cores" />
-
-        <TextView
-            android:id="@+id/mapLayersSubTitleTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.GraySubTitle"
-            tools:visibility="visible"
-            android:visibility="gone"
-            android:layout_marginHorizontal="16dp"
-            android:text="@string/tap_map_to_shuffle_colors" />
-
-        <LinearLayout
-            android:id="@+id/mapColorsHoldersLL"
-            android:layout_marginTop="4dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-
-        </LinearLayout>
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:layout_width="150dp"
-            android:layout_height="150dp"
-            android:id="@+id/loadingIndicatorLAV"
-            app:lottie_rawRes="@raw/loading_globe"
-            app:lottie_loop="true"
-            android:visibility="gone"
-            tools:visibility="gone"
-            android:layout_gravity="center"
-            app:lottie_autoPlay="true"/>
-
-        <TextView
-            android:id="@+id/loadingMessageTV"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.GraySubTitle"
-            tools:visibility="visible"
-            android:visibility="gone"
-            android:layout_gravity="center"
-            tools:text="Acessando sua localização..." />
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            />
-
-        <LinearLayout
-            android:id="@+id/usernameInfoContainerLL"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:background="@drawable/background_set_username_card"
-            android:orientation="horizontal">
+            android:layout_weight="1">
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="8dp"
-                android:layout_marginStart="16dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Text.GraySubTitle"
-                    android:visibility="visible"
-                    android:text="@string/author_in_digital_exhibition" />
+                <FrameLayout android:id="@+id/mapArtsContainer"
+                    android:background="@color/dark_d5"
+                    android:layout_width="match_parent"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_gravity="center_horizontal"
+                    android:visibility="invisible"
+                    tools:visibility="visible"
+                    android:layout_height="200dp" >
+
+                </FrameLayout>
 
                 <TextView
-                    android:id="@+id/usernameTV"
+                    android:id="@+id/cityCountryTV"
+                    android:visibility="gone"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Text.Title"
-                    android:textSize="16sp"
-                    android:visibility="visible"
-                    tools:text="manoellribeiro" />
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    tools:visibility="visible"
+                    app:layout_constraintTop_toBottomOf="@id/mapArtsContainer"
+                    app:layout_constraintStart_toStartOf="parent"
+                    tools:text="Salvador - Casa" />
+
+                <TextView
+                    android:id="@+id/latTV"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.GraySubTitle"
+                    tools:visibility="visible"
+                    android:layout_marginHorizontal="16dp"
+                    tools:text="Latitude: 45.131231231" />
+
+                <TextView
+                    android:id="@+id/longTV"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.GraySubTitle"
+                    tools:visibility="visible"
+                    android:layout_marginHorizontal="16dp"
+                    tools:text="Longitude: 45.131231231" />
+
+                <TextView
+                    android:id="@+id/colorPaletteTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.GraySubTitle"
+                    tools:visibility="visible"
+                    android:visibility="gone"
+                    android:layout_marginHorizontal="16dp"
+                    tools:text="Paleta de Cores: Java" />
+
+                <TextView
+                    android:id="@+id/mapLayersTitleTV"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Title"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    tools:visibility="visible"
+                    android:text="@string/color_legend"
+                    tools:text="Legenda de cores" />
+
+                <TextView
+                    android:id="@+id/mapLayersSubTitleTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.GraySubTitle"
+                    tools:visibility="visible"
+                    android:visibility="gone"
+                    android:layout_marginHorizontal="16dp"
+                    android:text="@string/tap_map_to_shuffle_colors" />
+
+                <LinearLayout
+                    android:id="@+id/mapColorsHoldersLL"
+                    tools:viewBindingType="android.view.ViewGroup"
+                    android:layout_marginTop="4dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    />
+
+                <LinearLayout
+                    android:id="@+id/usernameInfoContainerLL"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:background="@drawable/background_set_username_card"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginVertical="8dp"
+                        android:layout_marginStart="16dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.GraySubTitle"
+                            android:visibility="visible"
+                            android:text="@string/author_in_digital_exhibition" />
+
+                        <TextView
+                            android:id="@+id/usernameTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Title"
+                            android:textSize="16sp"
+                            android:visibility="visible"
+                            tools:text="manoellribeiro" />
+
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        />
+
+                    <manoellribeiro.dev.martp.core.components.MartpButton
+                        android:id="@+id/addUsernameMB"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:title="@string/menu_edit"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:visibility="visible"
+                        android:layout_gravity="center_vertical"
+                        app:startIcon="@drawable/ic_person_edit"
+                        style="@style/MartpButton.Pill" />
+
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <Space
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                />
+                android:layout_height="match_parent"
+                android:orientation="vertical">
 
-            <manoellribeiro.dev.martp.core.components.MartpButton
-                android:id="@+id/addUsernameMB"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:title="@string/menu_edit"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:visibility="visible"
-                android:layout_gravity="center_vertical"
-                app:startIcon="@drawable/ic_person_edit"
-                style="@style/MartpButton.Pill" />
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
+                    <TextView
+                        android:id="@+id/titleTV"
+                        android:visibility="gone"
+                        tools:visibility="visible"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerHorizontal="true"
+                        style="@style/Text.ScreenTitle"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="16dp"
+                        android:text="@string/create_new_art" />
 
-        </LinearLayout>
+                </RelativeLayout>
+
+                <Space
+                    android:id="@+id/stateErrorS"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.5"
+                    android:visibility="gone"
+                    tools:visibility="gone"
+                    />
+
+                <ImageView
+                    android:id="@+id/errorImageIV"
+                    android:visibility="gone"
+                    android:layout_width="150dp"
+                    android:layout_height="150dp"
+                    android:layout_marginTop="56dp"
+                    android:layout_gravity="center"
+                    tools:visibility="gone"
+                    android:src="@drawable/ic_error_general"/>
+
+                <TextView
+                    android:id="@+id/errorTextTV"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:textAlignment="center"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginHorizontal="16dp"
+                    tools:visibility="gone"
+                    style="@style/Text.MiddleScreenInfoText"
+                    android:textSize="12sp"
+                    tools:text="It seems like something wrong happened. Please try again" />
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:layout_width="150dp"
+                    android:layout_height="150dp"
+                    android:id="@+id/loadingIndicatorLAV"
+                    app:lottie_rawRes="@raw/loading_globe"
+                    app:lottie_loop="true"
+                    android:visibility="gone"
+                    tools:visibility="gone"
+                    android:layout_gravity="center"
+                    app:lottie_autoPlay="true"/>
+
+                <TextView
+                    android:id="@+id/loadingMessageTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.GraySubTitle"
+                    tools:visibility="visible"
+                    android:visibility="gone"
+                    android:layout_gravity="center"
+                    tools:text="Acessando sua localização..." />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    />
+
+            </LinearLayout>
+
+        </FrameLayout>
 
         <manoellribeiro.dev.martp.core.components.MartpButton
             android:id="@+id/actionMB"
+            android:visibility="gone"
+            tools:visibility="visible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:title="@string/save_art"

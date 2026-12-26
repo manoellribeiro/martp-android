@@ -39,7 +39,6 @@ import java.io.File
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.math.min
 
 @HiltViewModel
 class CreateNewMapArtViewModel @Inject constructor(
@@ -52,6 +51,10 @@ class CreateNewMapArtViewModel @Inject constructor(
     private val printerService: MapArtPrinterService
 ): ViewModel() {
 
+    private companion object {
+        const val maxMapImageSize = 1280
+    }
+
     private val _state: MutableStateFlow<CreateNewMapArtUiState> = MutableStateFlow(CreateNewMapArtUiState.Idle)
     val state: StateFlow<CreateNewMapArtUiState> = _state.asStateFlow()
 
@@ -63,6 +66,7 @@ class CreateNewMapArtViewModel @Inject constructor(
     }
 
     private var currentArtLocation: Location? = null
+    private var currentArtTitle: String? = null
     private var currentSketchArtType: SketchArtType? = null
     private var currentColorPalette: ColorPaletteEntity? = null
     private var generateMapArtJob: Job? = null
@@ -79,13 +83,13 @@ class CreateNewMapArtViewModel @Inject constructor(
                 emitNewState(CreateNewMapArtUiState.Loading(R.string.accessing_your_location))
                 val (sketchArtType, location, user) = coroutineScope {
                     val sketchArtType = async { repository.getArtStylePreference() }
-                    val location = async { locationService.getCurrentLocation() }
+                    val location = async { currentArtLocation ?: locationService.getCurrentLocation() }
                     val user = async { repository.fetchCurrentUserInfo() }
                     Triple(sketchArtType.await(), location.await(), user.await())
                 }
                 currentArtLocation = location
-                val canvasWidth = canvasWidthFor(sketchArtType, canvasToDrawArtWidth)
-                val canvasHeight = canvasHeightFor(sketchArtType, canvasToDrawArtHeight)
+                val canvasWidth = canvasSizeFor(sketchArtType, canvasToDrawArtWidth)
+                val canvasHeight = canvasSizeFor(sketchArtType, canvasToDrawArtHeight)
                 val frameSize = frameSizeFor(sketchArtType)
                 val horizontalTilesCount = 4
                 val verticalTilesCount = 4
@@ -95,7 +99,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                 emitNewState(CreateNewMapArtUiState.Loading(R.string.downloading_map_image))
                 val (title, staticImagePath, colorPalette) = coroutineScope {
                     val title = async {
-                        getAddressTitle(location.latitude, location.longitude)
+                        currentArtTitle ?: getAddressTitle(location.latitude, location.longitude)
                     }
                     val colorPalette = async {
                         if(sketchArtType == SketchArtType.COLORFUL_MAP) {
@@ -108,7 +112,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                             longitude = location.longitude,
                             latitude = location.latitude,
                             mapWidth = canvasWidth - frameSize,
-                            mapHeight = min(canvasHeight - frameSize, 1280),
+                            mapHeight = canvasHeight - frameSize,
                             //mapWidth = canvasToDrawArtWidth - (horizontalPaddingsNumber * padding) - (2 * MartpSketch.frameThickness).toInt() - (2 * MartpSketch.framePadding).toInt(), this is the right one to use when creating arts with tiles
                             //mapHeight = canvasToDrawArtHeight - (verticalPaddingsNumber * padding) - (2 * MartpSketch.frameThickness).toInt() - (2 * MartpSketch.framePadding).toInt(), this is the right one to use when creating arts with tiles
                             dir = directory
@@ -116,6 +120,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                     }
                     Triple(title.await(), staticImagePath.await(), colorPalette.await())
                 }
+                currentArtTitle = title.ifEmpty { null }
                 currentSketchArtType = sketchArtType
                 currentColorPalette = colorPalette
                 emitNewState(
@@ -137,16 +142,22 @@ class CreateNewMapArtViewModel @Inject constructor(
         }
     }
 
+    fun discardCurrentArt() {
+        if (_state.value is CreateNewMapArtUiState.ImageDownloaded) {
+            emitNewState(CreateNewMapArtUiState.Loading(R.string.downloading_map_image))
+        }
+    }
+
     private fun isPrintableMap(sketchArtType: SketchArtType): Boolean {
         return sketchArtType == SketchArtType.PRINTABLE_MAP && printerService.isAvailable
     }
 
-    private fun canvasWidthFor(sketchArtType: SketchArtType, canvasToDrawArtWidth: Int): Int {
-        return if (isPrintableMap(sketchArtType)) printerService.printableWidthPixels else canvasToDrawArtWidth
-    }
-
-    private fun canvasHeightFor(sketchArtType: SketchArtType, canvasToDrawArtHeight: Int): Int {
-        return if (isPrintableMap(sketchArtType)) printerService.printableWidthPixels else canvasToDrawArtHeight
+    private fun canvasSizeFor(sketchArtType: SketchArtType, availableSize: Int): Int {
+        return if (isPrintableMap(sketchArtType)) {
+            printerService.printableWidthPixels
+        } else {
+            availableSize.coerceAtMost(maxMapImageSize + frameSizeFor(sketchArtType))
+        }
     }
 
     private fun frameSizeFor(sketchArtType: SketchArtType): Int {

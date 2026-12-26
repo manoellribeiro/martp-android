@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_columnWeight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="8dp"
+    android:paddingBottom="6dp"
+    tools:ignore="RtlSymmetry">
+
+    <View
+        android:id="@+id/colorHolderV"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:background="@drawable/background_map_layer_color_holder" />
+
+    <TextView
+        android:id="@+id/layerNameTV"
+        style="@style/Text.GraySubTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        tools:text="Streets" />
+
+</LinearLayout>
