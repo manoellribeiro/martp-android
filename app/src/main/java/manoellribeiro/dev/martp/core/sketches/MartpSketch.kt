@@ -27,6 +27,14 @@ abstract class MartpSketch(
         super.setup()
     }
 
+    override fun handleDraw() {
+        try {
+            super.handleDraw()
+        } catch (e: RuntimeException) {
+            if (!finished) throw e
+        }
+    }
+
     protected fun isStreetPixel(
         color: Int
     ): Boolean {

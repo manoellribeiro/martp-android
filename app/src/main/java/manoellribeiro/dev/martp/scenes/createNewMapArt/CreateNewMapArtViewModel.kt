@@ -66,6 +66,7 @@ class CreateNewMapArtViewModel @Inject constructor(
     }
 
     private var currentArtLocation: Location? = null
+    private var currentArtTitle: String? = null
     private var currentSketchArtType: SketchArtType? = null
     private var currentColorPalette: ColorPaletteEntity? = null
     private var generateMapArtJob: Job? = null
@@ -82,7 +83,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                 emitNewState(CreateNewMapArtUiState.Loading(R.string.accessing_your_location))
                 val (sketchArtType, location, user) = coroutineScope {
                     val sketchArtType = async { repository.getArtStylePreference() }
-                    val location = async { locationService.getCurrentLocation() }
+                    val location = async { currentArtLocation ?: locationService.getCurrentLocation() }
                     val user = async { repository.fetchCurrentUserInfo() }
                     Triple(sketchArtType.await(), location.await(), user.await())
                 }
@@ -98,7 +99,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                 emitNewState(CreateNewMapArtUiState.Loading(R.string.downloading_map_image))
                 val (title, staticImagePath, colorPalette) = coroutineScope {
                     val title = async {
-                        getAddressTitle(location.latitude, location.longitude)
+                        currentArtTitle ?: getAddressTitle(location.latitude, location.longitude)
                     }
                     val colorPalette = async {
                         if(sketchArtType == SketchArtType.COLORFUL_MAP) {
@@ -119,6 +120,7 @@ class CreateNewMapArtViewModel @Inject constructor(
                     }
                     Triple(title.await(), staticImagePath.await(), colorPalette.await())
                 }
+                currentArtTitle = title.ifEmpty { null }
                 currentSketchArtType = sketchArtType
                 currentColorPalette = colorPalette
                 emitNewState(
@@ -137,6 +139,12 @@ class CreateNewMapArtViewModel @Inject constructor(
             } catch (failure: Failure) {
                 emitNewState(CreateNewMapArtUiState.Error(failure))
             }
+        }
+    }
+
+    fun discardCurrentArt() {
+        if (_state.value is CreateNewMapArtUiState.ImageDownloaded) {
+            emitNewState(CreateNewMapArtUiState.Loading(R.string.downloading_map_image))
         }
     }
 

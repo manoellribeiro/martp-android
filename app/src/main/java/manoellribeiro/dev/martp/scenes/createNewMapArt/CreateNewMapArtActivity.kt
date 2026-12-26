@@ -19,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -85,6 +86,11 @@ class CreateNewMapArtActivity: AppCompatActivity() {
                 )
             }
         }
+    }
+
+    override fun onDestroy() {
+        viewModel.discardCurrentArt()
+        super.onDestroy()
     }
 
     private fun setupViews() {
@@ -351,8 +357,9 @@ class CreateNewMapArtActivity: AppCompatActivity() {
                 }
             }
         }
-        val processingFragment = PFragment(sketch)
-        processingFragment.setView(mapArtsContainer, this@CreateNewMapArtActivity)
+        supportFragmentManager.commit {
+            replace(mapArtsContainer.id, PFragment(sketch))
+        }
         latTV.visible()
         longTV.visible()
         latTV.text = getString(R.string.latitude_value, state.latitude.toString())
