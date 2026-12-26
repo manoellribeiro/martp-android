@@ -35,6 +35,7 @@ import manoellribeiro.dev.martp.core.extensions.executeIfNotNull
 import manoellribeiro.dev.martp.core.extensions.formatDateHour
 import manoellribeiro.dev.martp.core.extensions.gone
 import manoellribeiro.dev.martp.core.extensions.hexToColorInt
+import manoellribeiro.dev.martp.core.extensions.invisible
 import manoellribeiro.dev.martp.core.extensions.toBitmap
 import manoellribeiro.dev.martp.core.extensions.visible
 import manoellribeiro.dev.martp.core.models.MapLayersColors
@@ -157,7 +158,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         errorImageIV.visible()
         errorTextTV.visible()
         errorTextTV.text = getString(failure.messageToBeDisplayedToUserId)
-        mapArtsContainer.gone()
+        mapArtsContainer.invisible()
         titleTV.gone()
         loadingIndicatorLAV.gone()
         actionMB.visible()
@@ -199,7 +200,7 @@ class CreateNewMapArtActivity: AppCompatActivity() {
         errorTextTV.gone()
         actionMB.gone()
         mapLayersSubTitleTV.gone()
-        mapArtsContainer.gone()
+        mapArtsContainer.invisible()
         loadingIndicatorLAV.visible()
         loadingMessageTV.visible()
         loadingMessageTV.text = getString(loadingMessageId)
